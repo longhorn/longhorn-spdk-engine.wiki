@@ -12,7 +12,7 @@ socat TCP4-LISTEN:8000,fork,reuseaddr UNIX-CONNECT:/var/tmp/spdk.sock
 SPDK app can even take commands at startup via JSON configuration file. This can be useful for example to make SPDK app attaching to the disk that will be used as base bdev for the Blobstore.
 
 # App start
-After having executed the operations described in this [section](https://spdk.io/doc/getting_started.html), SPDK app can be started with the following command:
+After having executed the operations described in this [getting_started](https://spdk.io/doc/getting_started.html) (maybe this [system_configuration](https://spdk.io/doc/system_configuration.html) can be helpful too), SPDK app can be started with the following command:
 ```
 ./build/bin/spdk_tgt --json disk.json
 ```
