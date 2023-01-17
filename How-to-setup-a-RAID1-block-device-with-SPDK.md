@@ -117,13 +117,17 @@ First of all we have to load kernel module
 ```
 modprobe nvme-tcp
 ```
+And install nvme-cli
+```
+apt-get install nvme-cli
+```
 then we can discover the subsystem
 ```
-nvme discover -t tcp -a 127.0.0.1 -s 4420
+nvme discover -t tcp -a 127.0.0.1 -s 4422
 ```
 connect to it
 ```
-nvme connect -t tcp -a 127.0.0.1 -s 4420 --nqn nqn.2023-01.io.spdk:cnode0
+nvme connect -t tcp -a 127.0.0.1 -s 4422 --nqn nqn.2023-01.io.spdk:cnode0
 ```
 and finally get the block device with
 ```
