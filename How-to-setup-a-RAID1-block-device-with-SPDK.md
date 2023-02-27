@@ -57,7 +57,7 @@ bdev_lvol_create_lvstore Aio1 lvstore1
 ```
 and then we create a logical volume in this store (this one has a dimension  of 10Mb)
 ```
-bdev_lvol_create -l lvstore1 -t lvol1 10240
+bdev_lvol_create -l lvstore1 -t lvol1 10
 ```
 
 ### Volume export via NVMe-oF
@@ -87,7 +87,7 @@ We call this node _node0_
 Even in the local node we create a logical volume in the same way of the remote node:
 ```
 bdev_lvol_create_lvstore Aio0 lvstore0
-bdev_lvol_create -l lvstore0 -t lvol0 10240
+bdev_lvol_create -l lvstore0 -t lvol0 10
 ```
 
 ### Attach to remote NVMe-oF subsystem
