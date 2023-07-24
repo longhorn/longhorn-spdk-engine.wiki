@@ -62,7 +62,7 @@ bdev_lvol_snapshot lvstore1/lvol1 snapshot1_1
 `snapshot1_1` becomes the upper snapshot of the stack, so above `snapshot1_2`.
 
 ## External snapshot creation
-We have to export `snapshot1_1` via nvme-of.
+We have to export `snapshot1_1` via nvme-of. Note that if the raid is not created on `node1`, we would export `lvol1` towards the node where the RAID resides. So the following subsystem would already be created and `lvol1` added to it as namespace.
 
 First of all in `node1` we have to create the transport for the fabric, in this case TCP
 ```
@@ -84,7 +84,7 @@ nvmf_subsystem_add_listener nqn.2023-07.io.spdk:cnode1 -t tcp -a <node1_ipaddr> 
 ## Volume creation on destination node
 On `node2` we have to attach to the exported `snapshot1_1`
 ```
-bdev_nvme_attach_controller -b `nvme1` -t tcp -a <node1_ipaddr> -n nqn.2023-07.io.spdk:cnode1 -s 4420 -f ipv4
+bdev_nvme_attach_controller -b nvme1 -t tcp -a <node1_ipaddr> -n nqn.2023-07.io.spdk:cnode1 -s 4420 -f ipv4
 ```
 This last command will create the bdev `nvme1n1` that points to `snapshot1_1`.
 
@@ -124,7 +124,7 @@ At this point we can resume the I/O over the block device connected to the RAID1
 ## Create temp volume
 On `node2` we have to create a temp lvol called `lvol2_temp` where to copy all the snapshots of `lvol1`
 ```
-bdev_lvol_create -l lvstore2 -t lvol2_temp 10
+bdev_lvol_create -l lvstore2 -t lvol2_temp 20
 ```
 Here we must pay attention to the size of `lvol2_temp`, that must be equal to or greater than the size of the source lvol `lvol1`.
 
@@ -163,7 +163,7 @@ So, if we could make `lvol2` to point to the snapshot stack `snapshot2_1`--`snap
 ## Change parent
 Before to start we have to stop again the I/O over the block device connected to the RAID1.
 
-After this, we change the parent of `lvol2` from the external snapshot `nvme1n1` to the local snapshot `snapshot2_1`
+After this, on `node2` we change the parent of `lvol2` from the external snapshot `nvme1n1` to the local snapshot `snapshot2_1`
 ```
 bdev_lvol_set_local_parent lvstore2/lvol2 lvstore2/snapshot2_1
 ```
@@ -175,4 +175,27 @@ bdev_raid_set_base_bdev_mode nvme2n1 rw
 ```
 an finally we can resume I/O over the block device connected to the RAID1.
 
+## Clean up
+On `node2` we can detach from `node1`
+```
+bdev_nvme_detach_controller nvme1 -t tcp -a <node1_ipaddr> -n nqn.2023-07.io.spdk:cnode1 -s 4420 -f ipv4
+```
+and on `node1` from `node2`
+```
+bdev_nvme_detach_controller nvme2 -t tcp -a <node2_ipaddr> -n nqn.2023-07.io.spdk:cnode2 -s 4420 -f ipv4
+```
 
+We can also remove `snapshot1_1` from nvmf subsystem on `node1`
+```
+nvmf_subsystem_remove_ns nqn.2023-07.io.spdk:cnode1 1
+```
+Note that if the RAID is not created on node1, `snapshot1_1` would have namespace index 2 and not 1, because 1 would be the namespace created adding `lvol1` to the subsystem (operation done to export `lvol1` towards the node where the RAID resides).
+
+Then we remove `lvol2_temp` from nvmf subsystem on `node2`
+```
+nvmf_subsystem_remove_ns nqn.2023-07.io.spdk:cnode2 2
+```
+Finally we delete `lvol2_temp` on `node2`
+```
+bdev_lvol_delete lvstore2/lvol2_temp
+```
