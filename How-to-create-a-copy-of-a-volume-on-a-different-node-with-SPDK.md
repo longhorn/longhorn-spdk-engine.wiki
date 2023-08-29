@@ -1,5 +1,5 @@
 # Summary
-In this wiki we will describe how to create a copy of a volume on a different node where another instance of SPDK is running. We can perform the copy operation meanwhile the owner of the volume is writing over it, so we call this procedure Online Volume Rebuild.
+In this wiki we will describe how to create a copy of a volume on a different node where another instance of SPDK is running. We can perform the copy operation meanwhile the owner of the volume continues to read and write over it, so we call this procedure Online Volume Rebuild.
 
 # Introduction
 A longhorn volume is made of different replicas of the same data put together into a SPDK RAID1 bdev. Each replica is a stack of different SPDK logical volumes: the head lvol (live data) and all its snapshots. So, to create a new copy of the volume over a different node, we have to recreate all the layer of the stack and to link them together.
@@ -113,9 +113,9 @@ bdev_nvme_attach_controller -b `nvme2` -t tcp -a <node2_ipaddr> -n nqn.2023-07.i
 ```
 this will create the bdev `nvme2n1`.
 
-Then we add `nvme2n1` to the RAID1 in write only mode
+Then we add `nvme2n1` to the RAID1
 ```
-bdev_raid_add_base_bdev <raid_bdev_name> nvme2n1 -m wo
+bdev_raid_add_base_bdev <raid_bdev_name> nvme2n1
 ```
 At this point we can resume the I/O over the block device connected to the RAID1.
 
@@ -163,17 +163,13 @@ So, if we could make `lvol2` to point to the snapshot stack `snapshot2_1`--`snap
 ## Change parent
 Before to start we have to stop again the I/O over the block device connected to the RAID1.
 
-After this, on `node2` we change the parent of `lvol2` from the external snapshot `nvme1n1` to the local snapshot `snapshot2_1`
+On `node2` we change the parent of `lvol2` from the external snapshot `nvme1n1` to the local snapshot `snapshot2_1`
 ```
 bdev_lvol_set_local_parent lvstore2/lvol2 lvstore2/snapshot2_1
 ```
 
-## Complete the process
-Now `lvol2` is a complete copy of `lvol1`, so it can be put in read and write mode inside RAID1
-```
-bdev_raid_set_base_bdev_mode nvme2n1 rw
-```
-an finally we can resume I/O over the block device connected to the RAID1.
+## Process completed
+Now `lvol2` is a complete copy of `lvol1`, so finally we can resume I/O over the block device connected to the RAID1.
 
 ## Clean up
 On `node2` we can detach from `node1`
