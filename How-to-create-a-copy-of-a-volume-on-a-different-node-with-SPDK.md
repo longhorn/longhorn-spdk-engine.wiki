@@ -165,7 +165,7 @@ Before to start we have to stop again the I/O over the block device connected to
 
 On `node2` we change the parent of `lvol2` from the external snapshot `nvme1n1` to the local snapshot `snapshot2_1`
 ```
-bdev_lvol_set_local_parent lvstore2/lvol2 lvstore2/snapshot2_1
+bdev_lvol_set_parent lvstore2/lvol2 lvstore2/snapshot2_1
 ```
 
 ## Process completed
