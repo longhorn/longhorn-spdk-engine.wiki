@@ -115,7 +115,7 @@ this will create the bdev `nvme2n1`.
 
 Then we add `nvme2n1` to the RAID1
 ```
-bdev_raid_add_base_bdev <raid_bdev_name> nvme2n1
+bdev_raid_grow_base_bdev <raid_bdev_name> nvme2n1
 ```
 At this point we can resume the I/O over the block device connected to the RAID1.
 
