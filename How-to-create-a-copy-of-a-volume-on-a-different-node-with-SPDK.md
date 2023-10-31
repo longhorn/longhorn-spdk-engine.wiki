@@ -53,7 +53,8 @@ One important thing to pay attention to is the `block_size` parameter, that is t
 
 ## Freeze the data
 First of all we have to pause I/O over the block device connected to the RAID1. We can do this for example using device mapper.
-Once paused, we perform a snapshot over all the replicas, i.e. all base bdevs present in the RAID1 (in our case we have only `lvol1`).
+Once paused, we must ensure that all pending I/O have been completed and we can obtain this, for example, performing a `sync` over the block device connected with the RAID1. The `sync` sends a flush command via NVMe-oF to the RAID1, which will route this command to all its base bdevs (we have implemented the flush command in lvolstore).
+At this point we perform a snapshot over all the replicas, i.e. all lvols that are base bdevs in the RAID1 (in our case we have only `lvol1`).
 
 On `node1` we create `snapshot1_1`
 ```
